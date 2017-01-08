@@ -2,7 +2,7 @@
 ### Status
 You can check each node status with folowing command:
 ```
-syncobj_admin.py -conn localhost:1181 -status
+syncobj_admin -conn localhost:1180 -status
 ```
 You'll get different node parameters. Most usefull are:
 * `state` - it can be one of the folowing:
@@ -24,3 +24,22 @@ You'll get different node parameters. Most usefull are:
 * `version` - version of a library
 * `revision` - previous git commit hash
 * `uptime` - number of seconds that node process is alive
+
+### Add new node
+* **Step 1**: Add node with:
+```
+syncobj_admin -conn localhost:1180 -add localhost:1181
+```
+`localhost:1180` is one of the existing cluster nodes, and `localhost:1181` is the node you want to add.
+
+* **Step 2**: Turn new node on
+
+_In case of switching from 1-node cluster to 2-node cluster, you don't need to wait untill syncobj_admin confirm - you will see confirmation as soon as you enable new node._
+
+### Remove existing node
+* **Step 1**: Turn existing node off
+* **Step 2**: Remove node with:
+```
+syncobj_admin -conn localhost:1180 -remove localhost:1181
+```
+`localhost:1180` is one of the nodes left in cluster, and `localhost:1181` is the node you want to remove.

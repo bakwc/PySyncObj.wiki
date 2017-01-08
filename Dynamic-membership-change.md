@@ -1,4 +1,4 @@
-Dynamic membership change allows you to add or remove nodes from your cluster without cluster restart. You need to enable `dynamicMembershipChange` config option to use this feature.
+Dynamic membership change allows you to add or remove nodes from your cluster without cluster restart. You need to enable `dynamicMembershipChange` config option to use this feature. You can use [syncobj_admin](https://github.com/bakwc/PySyncObj/wiki/syncobj_admin) to perform this action, or you can do it manually from code, using this api:
 
 ### Add new node:
 * call `_addNodeToCluster` with new node argument on one of the existing nodes

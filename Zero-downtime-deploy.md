@@ -40,13 +40,13 @@ class KVStorage(SyncObj):
         return self.__data.get(key, None)
 ```
 ### Update with migration
-Now we decided to add revisions (versions) for all of our keys. There is two possibilities - with data migration or without it. We will start with a version with migration:
+Now we decided to add revisions (versions) for all of our keys. There are two possibilities - with data migration or without it. We will start with a version with migration:
 ```python
 class KVStorage(SyncObj):
     def __init__(self, selfAddress, partnerAddrs):
         cfg = SyncObjConf()
         cfg.onCodeVersionChanged = self.runMigration
-        super(KVStorage, self).__init__(selfAddress, partnerAddrs)
+        super(KVStorage, self).__init__(selfAddress, partnerAddrs, cfg)
         self.__data = {}
 
     def runMigration(self, verFrom, verTo):
@@ -75,3 +75,33 @@ class KVStorage(SyncObj):
 We made folowing modifications:
 * `runMigration` function - it converts all our records to a new format.
 * new version of `set` function with modified behaviour, it will be used as soon as we switch cluster to a new version. We also left the old version of `set` function, it will be used before cluster performs switch.
+### Update without migration
+In this case we have to support backward compatibility for our data format:
+```python
+class KVStorage(SyncObj):
+    def __init__(self, selfAddress, partnerAddrs):
+        super(KVStorage, self).__init__(selfAddress, partnerAddrs)
+        self.__data = {}
+
+    @replicated
+    def set(self, key, value):
+        self.__data[key] = value
+
+    @replicated(ver=2)
+    def set(self, key, value):
+        currData = self.__data.get(key, None)
+        if isinstance(currData, tuple):
+            self.__data[key] = (value, currData[1] + 1)
+        else:
+            self.__data[key] = (value, 1)
+
+    @replicated(ver=1)
+    def pop(self, key):
+        self.__data.pop(key, None)
+
+    def get(self, key):
+        currData = self.__data.get(key, None)
+        if isinstance(currData, tuple):
+            return currData[0]
+        return currData
+```

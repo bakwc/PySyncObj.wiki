@@ -2,7 +2,7 @@
 Here is the steps required for zero-deployment:
 * Add new methods and mark them with versioned replicated decorator (`@replicated(ver=newVer)`) instead of a regular one (`@replicated`). newVer - version of your code. By default all `@replicated` methods have version `0`. So if it's your first update - your version should be `1`.
 * If your data structures have any changes - write a migration procedure and set it to `config.onCodeVersionChanged`. Your migration procedure shouldn't be very heavy. Use it only for cases when changes are light-weighted or there is no other way to perform migration. Sometimes better solution will be to support old and new structures in your methods instead.
-* If you have any changes in existing functions behaviour - support previous version behaviour. You can get current version with `getCodeVersion`. You can remove old behaviour as soon as you switch a cluster to a new version.
+* If you have any changes in existing function arguments or behaviour - leave an old version and write the same function but with the new version. You can remove old version as soon as you switch a cluster to a new version.
 * Deploy a new version of code to all cluster nodes one by one (upload code to `node1`, restart `node1`, wait for `node1` up, go to next node).
 * Set new version with [syncobj_admin](https://github.com/bakwc/PySyncObj/wiki/syncobj_admin) utility: `syncobj_admin -set_version newVer`.
 ## Example

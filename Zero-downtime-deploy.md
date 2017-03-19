@@ -6,7 +6,7 @@ Here is the steps required for zero-deployment:
 * Deploy a new version of code to all cluster nodes one by one (upload code to `node1`, restart `node1`, wait for `node1` up, go to next node).
 * Set new version with [syncobj_admin](https://github.com/bakwc/PySyncObj/wiki/syncobj_admin) utility: `syncobj_admin -set_version newVer`.
 ## Example
-For example, you have a simple key-value storage:
+For example, we have a simple key-value storage:
 ```python
 class KVStorage(SyncObj):
     def __init__(self, selfAddress, partnerAddrs):
@@ -20,7 +20,8 @@ class KVStorage(SyncObj):
     def get(self, key):
         return self.__data.get(key, None)
 ```
-In next version you decided to add ability to remove items. The structure will be the same, no old method behaviour modification required. So you just add another function and mark it with new version:
+### Simple update
+In next version we decided to add ability to remove items. The structure will be the same, no old method behaviour modification required. So we just add another function and mark it with new version:
 ```python
 class KVStorage(SyncObj):
     def __init__(self, selfAddress, partnerAddrs):
@@ -38,4 +39,39 @@ class KVStorage(SyncObj):
     def get(self, key):
         return self.__data.get(key, None)
 ```
-Now you decided to add revisions (versions) for all of your keys. There is two possibilities - with data migration or without it. We will start with a version with migration:
+### Update with migration
+Now we decided to add revisions (versions) for all of our keys. There is two possibilities - with data migration or without it. We will start with a version with migration:
+```python
+class KVStorage(SyncObj):
+    def __init__(self, selfAddress, partnerAddrs):
+        cfg = SyncObjConf()
+        cfg.onCodeVersionChanged = self.runMigration
+        super(KVStorage, self).__init__(selfAddress, partnerAddrs)
+        self.__data = {}
+
+    def runMigration(self, verFrom, verTo):
+        assert verFrom == 0 and verTo == 1
+        newData = {}
+        for key, value in self.__data.items():
+            newData[key] = (value, 1)
+        self.__data = newData
+
+    @replicated
+    def set(self, key, value):
+        self.__data[key] = value
+
+    @replicated(ver=2)
+    def set(self, key, value):
+        currVer = self.__data.get(key, (0, 0))[1]
+        self.__data[key] = (value, currVer + 1)
+
+    @replicated(ver=1)
+    def pop(self, key):
+        self.__data.pop(key, None)
+
+    def get(self, key):
+        return self.__data.get(key, None)
+```
+We made folowing modifications:
+* `runMigration` function - it converts all our records to a new format.
+* new version of `set` function with modified behaviour, it will be used as soon as we switch cluster to a new version. We also left the old version of `set` function, it will be used before cluster performs switch.

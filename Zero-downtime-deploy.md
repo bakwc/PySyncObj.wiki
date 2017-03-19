@@ -89,9 +89,11 @@ class KVStorage(SyncObj):
 
     @replicated(ver=2)
     def set(self, key, value):
-        currData = self.__data.get(key, None)
+        currData = self.__data.get(key)
         if isinstance(currData, tuple):
             self.__data[key] = (value, currData[1] + 1)
+        elif currData is not None:
+            self.__data[key] = (value, 2)
         else:
             self.__data[key] = (value, 1)
 

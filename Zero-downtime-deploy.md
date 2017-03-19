@@ -1,3 +1,4 @@
+Zero downtime deploy - ability to update nodes without stopping the whole cluster.
 ## Steps
 Here is the steps required for zero-deployment:
 * Add new methods and mark them with versioned replicated decorator (`@replicated(ver=newVer)`) instead of a regular one (`@replicated`). newVer - version of your code. By default all `@replicated` methods have version `0`. So if it's your first update - your version should be `1`.

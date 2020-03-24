@@ -32,7 +32,7 @@ syncobj_admin -conn localhost:1180 -add localhost:1181
 ```
 `localhost:1180` is one of the existing cluster nodes, and `localhost:1181` is the node you want to add.
 
-* **Step 2**: Turn new node on
+* **Step 2**: Turn new node on. Pass **ALL** current cluster nodes to a new node [(currently it could not detect cluster configuration automatically)](https://github.com/bakwc/PySyncObj/issues/112)
 
 _In case of switching from 1-node cluster to 2-node cluster, you don't need to wait untill syncobj_admin confirm - you will see confirmation as soon as you enable new node._
 
